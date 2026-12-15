@@ -1,7 +1,7 @@
 name: Release
 
-# Run manually: Actions -> Release -> Run workflow, with the version (e.g. 0.1.0),
-# or: gh workflow run release.yml -f version=0.1.0
+# Run manually: Actions -> Release -> Run workflow, with the version (e.g. 0.1.1, without the leading v),
+# or: gh workflow run release.yml -f version=0.1.1
 #
 # 1. Builds and smoke-tests the native binary for every platform from main.
 # 2. Pins their SHA-256 checksums in resources/binaries.json, commits that to

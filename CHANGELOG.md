@@ -8,6 +8,19 @@ checksums of exactly one binary release.
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-15
+
+### Fixed
+- First release with prebuilt native binaries and pinned SHA-256 checksums, so
+  `php artisan native-pdf:install` now works. Version 0.1.0 shipped without
+  binaries or checksums and cannot be installed: use 0.1.1 or later.
+
+### Changed
+- Package renamed to `diarsa/laravel-native-pdf-php`; download URLs, docs and
+  PDF producer metadata use the new name.
+- README rewritten as a short beginner-friendly guide. The full reference moved
+  to `docs/guide.md`, and the benchmark tables to `docs/benchmark-results.md`.
+
 ## [0.1.0] - 2026-12-14
 
 ### Added
