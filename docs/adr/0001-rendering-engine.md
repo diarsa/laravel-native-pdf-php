@@ -6,7 +6,7 @@
 
 ## Context
 
-`laravel-native-pdf` must render (a) existing Blade/HTML templates and (b) very
+`laravel-native-pdf-php` must render (a) existing Blade/HTML templates and (b) very
 large tabular reports, faster and with less memory than DomPDF, without
 Chromium, Node.js or wkhtmltopdf, from precompiled binaries for Linux and macOS
 (x86_64 and ARM64).

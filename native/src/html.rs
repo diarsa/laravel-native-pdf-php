@@ -92,7 +92,7 @@ pub fn run(args: &HtmlArgs) -> Result<Report> {
             left: geometry.margin[3],
         })
         .system_fonts(args.system_fonts)
-        .producer(format!("laravel-native-pdf {}", crate::VERSION));
+        .producer(format!("laravel-native-pdf-php {}", crate::VERSION));
     if let Some(t) = &common.title {
         builder = builder.title(t.clone());
     }

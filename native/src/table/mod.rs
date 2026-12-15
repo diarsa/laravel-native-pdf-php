@@ -267,7 +267,7 @@ pub fn run(args: &TableArgs) -> Result<Report> {
     r.header = Some(header);
 
     let mut doc = Document::new();
-    let mut meta = Metadata::new().producer(format!("laravel-native-pdf {}", crate::VERSION));
+    let mut meta = Metadata::new().producer(format!("laravel-native-pdf-php {}", crate::VERSION));
     if let Some(t) = common.title.clone().or_else(|| r.spec.title.clone()) {
         meta = meta.title(t);
     }

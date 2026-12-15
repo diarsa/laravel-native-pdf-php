@@ -1,4 +1,4 @@
-# Example production image for a Laravel app using laravel-native-pdf.
+# Example production image for a Laravel app using laravel-native-pdf-php.
 # No Chromium, Node.js, fontconfig or system fonts are needed.
 FROM php:8.4-cli-bookworm
 

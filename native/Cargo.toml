@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 rust-version = "1.89"
 license = "MIT"
-description = "Native HTML and large-table PDF renderer used by the laravel-native-pdf Composer package"
+description = "Native HTML and large-table PDF renderer used by the laravel-native-pdf-php Composer package"
 publish = false
 
 [[bin]]

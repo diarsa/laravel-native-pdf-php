@@ -1,4 +1,4 @@
-//! `native-pdf` — the native renderer behind the laravel-native-pdf package.
+//! `native-pdf` — the native renderer behind the laravel-native-pdf-php package.
 //!
 //! Subcommands:
 //! * `html`    — HTML/CSS (e.g. a rendered Blade view) to PDF via Fulgur.
@@ -34,7 +34,7 @@ thread_local! {
 #[command(
     name = "native-pdf",
     version,
-    about = "Native PDF renderer for laravel-native-pdf"
+    about = "Native PDF renderer for laravel-native-pdf-php"
 )]
 struct Cli {
     #[command(subcommand)]
