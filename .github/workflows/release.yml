@@ -1,0 +1,147 @@
+name: Release
+
+# Run manually: Actions -> Release -> Run workflow, with the version (e.g. 0.1.0),
+# or: gh workflow run release.yml -f version=0.1.0
+#
+# 1. Builds and smoke-tests the native binary for every platform from main.
+# 2. Pins their SHA-256 checksums in resources/binaries.json, commits that to
+#    main and tags the commit vX.Y.Z (so the tagged Composer package already
+#    contains the checksums; the package refuses unpinned binaries).
+# 3. Publishes a GitHub release with the binaries, SHA256SUMS and licenses.
+# Packagist picks up the new tag automatically.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, without the leading v (must equal native/Cargo.toml)'
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build ${{ matrix.asset }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # glibc 2.28 baseline (Debian 10+, Ubuntu 20.04+, RHEL 8+, Amazon Linux 2023).
+          # Not musl: fontique dlopen()s fontconfig, which a static musl binary cannot do.
+          - { os: ubuntu-24.04, target: x86_64-unknown-linux-gnu.2.28, triple: x86_64-unknown-linux-gnu, asset: native-pdf-linux-x86_64, zig: true }
+          - { os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu.2.28, triple: aarch64-unknown-linux-gnu, asset: native-pdf-linux-aarch64, zig: true }
+          - { os: macos-15, target: aarch64-apple-darwin, triple: aarch64-apple-darwin, asset: native-pdf-darwin-aarch64 }
+          - { os: macos-15, target: x86_64-apple-darwin, triple: x86_64-apple-darwin, asset: native-pdf-darwin-x86_64 }
+    defaults:
+      run:
+        working-directory: native
+    env:
+      MACOSX_DEPLOYMENT_TARGET: '11.0'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.triple }}
+      - name: Check version
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "bad version '$VERSION'"; exit 1; }
+          crate=$(grep -m1 '^version' Cargo.toml | cut -d'"' -f2)
+          [ "$crate" = "$VERSION" ] || { echo "input $VERSION != native/Cargo.toml $crate"; exit 1; }
+          if git ls-remote --exit-code --tags origin "refs/tags/v$VERSION" >/dev/null; then echo "tag v$VERSION already exists"; exit 1; fi
+      - name: Build (zig, glibc 2.28)
+        if: matrix.zig
+        run: |
+          pip install ziglang==0.13.0 cargo-zigbuild==0.25.0
+          cargo zigbuild --release --locked --target ${{ matrix.target }}
+      - name: Build
+        if: ${{ !matrix.zig }}
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Stage
+        shell: bash
+        run: |
+          mkdir -p ../dist
+          cp target/${{ matrix.triple }}/release/native-pdf ../dist/${{ matrix.asset }}
+          chmod +x ../dist/${{ matrix.asset }}
+      - name: Smoke test
+        if: matrix.triple != 'x86_64-apple-darwin'
+        shell: bash
+        run: |
+          bin=../dist/${{ matrix.asset }}
+          $bin version
+          printf '{"columns":["a","b"]}\n["1","2"]\n' | $bin table -o /tmp/t.pdf
+          echo '<p style="font-family:Arial">hello</p>' | $bin html -o /tmp/h.pdf --base-dir /tmp
+      - name: Smoke test in a bare container (no fontconfig, no fonts)
+        if: matrix.zig
+        run: |
+          docker run --rm -v "$PWD/../dist:/d:ro" debian:bookworm-slim sh -ec '
+            /d/${{ matrix.asset }} version
+            echo "<h1>Hello Ünïcødé</h1>" | /d/${{ matrix.asset }} html -o /tmp/h.pdf --base-dir /tmp
+            printf "{\"columns\":[\"a\"]}\n[\"x\"]\n" | /d/${{ matrix.asset }} table -o /tmp/t.pdf'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.asset }}
+          path: dist/${{ matrix.asset }}
+
+  publish:
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Third-party license texts
+        working-directory: native
+        run: |
+          cargo install cargo-about --version 0.7.1 --locked
+          cargo about generate about.hbs > ../dist/THIRD_PARTY_LICENSES.txt
+          { echo; echo "Noto Sans (embedded) — SIL Open Font License 1.1"; cat assets/fonts/OFL.txt; } >> ../dist/THIRD_PARTY_LICENSES.txt
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum native-pdf-* | tee SHA256SUMS
+      - name: Pin checksums, commit and tag
+        run: |
+          python3 - "$VERSION" <<'PY'
+          import json, sys
+          version = sys.argv[1]
+          sums = dict(reversed(l.split()) for l in open("dist/SHA256SUMS"))
+          manifest = {"version": version, "binaries": {}}
+          for asset, digest in sorted(sums.items()):
+              platform = asset.removeprefix("native-pdf-")
+              manifest["binaries"][platform] = {"asset": asset, "sha256": digest}
+          assert len(manifest["binaries"]) == 4, manifest
+          json.dump(manifest, open("resources/binaries.json", "w"), indent=4)
+          open("resources/binaries.json", "a").write("\n")
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add resources/binaries.json
+          git commit -m "Release v$VERSION: pin native binary checksums"
+          git tag -a "v$VERSION" -m "v$VERSION"
+          git push origin HEAD:main "v$VERSION"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk "/^## \\[${VERSION//./\\.}\\]/{f=1;next} /^## \\[/{f=0} f" CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "See CHANGELOG.md" > notes.md
+          gh release create "v$VERSION" dist/* --title "v$VERSION" --notes-file notes.md --verify-tag

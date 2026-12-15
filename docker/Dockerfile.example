@@ -1,0 +1,23 @@
+# Example production image for a Laravel app using laravel-native-pdf.
+# No Chromium, Node.js, fontconfig or system fonts are needed.
+FROM php:8.4-cli-bookworm
+
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends unzip git \
+ && rm -rf /var/lib/apt/lists/* \
+ && docker-php-ext-install pcntl
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+COPY . .
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+ # Downloads the binary for this image's architecture (amd64 or arm64) and
+ # refuses it unless its SHA-256 matches the checksum pinned in the package.
+ && php artisan native-pdf:install \
+ && php artisan native-pdf:doctor
+
+# Run as an unprivileged user: the renderer needs no extra privileges.
+RUN useradd --system --uid 10001 app && chown -R app:app storage bootstrap/cache
+USER app
+
+CMD ["php", "artisan", "queue:work", "--tries=3"]

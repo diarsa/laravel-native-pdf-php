@@ -1,0 +1,9 @@
+{
+    "version": "0.1.0",
+    "binaries": {
+        "linux-x86_64": { "sha256": "" },
+        "linux-aarch64": { "sha256": "" },
+        "darwin-x86_64": { "sha256": "" },
+        "darwin-aarch64": { "sha256": "" }
+    }
+}

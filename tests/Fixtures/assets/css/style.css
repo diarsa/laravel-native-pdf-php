@@ -1,0 +1,6 @@
+body { font-family: sans-serif; font-size: 10pt; }
+.brand { color: #1f3a5f; }
+table { width: 100%; border-collapse: collapse; }
+th { background: #1f3a5f; color: #fff; }
+td.num { text-align: right; }
+.total::after { content: " (LINKED-CSS-OK)"; }

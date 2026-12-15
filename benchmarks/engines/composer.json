@@ -1,0 +1,5 @@
+{
+    "name": "native-pdf/benchmark-engines",
+    "description": "Comparison engines for the benchmark suite (not part of the package)",
+    "require": { "dompdf/dompdf": "^3.1" }
+}

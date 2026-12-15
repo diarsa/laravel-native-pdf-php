@@ -1,0 +1,35 @@
+{
+  "meta": {
+    "date": "2026-12-14T10:55:45",
+    "label": "native-refusals",
+    "machine": "arm64",
+    "system": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "cpus": 8,
+    "php": "8.5.12",
+    "native_pdf": "{\"arch\":\"aarch64\",\"html_engine\":\"fulgur 0.41.0\",\"name\":\"native-pdf\",\"os\":\"macos\",\"rlimit_as_enforced\":false,\"table_engine\":\"krilla 0.7\",\"version\":\"0.1.0\"}",
+    "wkhtmltopdf": "wkhtmltopdf 0.12.6 (with patched qt)",
+    "threads": "2"
+  },
+  "results": [
+    {
+      "engine": "native-html",
+      "doc": "table_1000",
+      "runs": [
+        {
+          "error": "exit 255: PHP Fatal error:  Uncaught NativePdf\\Exceptions\\LimitExceededException: native-pdf: a single <table> has more than 32000 rows; the HTML engine cannot paginate it correctly. Split it into several tables or use Pdf::table() (large dataset mode) in /Users/diarsa/codes/natpdf/src/Exceptions/RenderException.php:32"
+        }
+      ],
+      "error": "exit 255: PHP Fatal error:  Uncaught NativePdf\\Exceptions\\LimitExceededException: native-pdf: a single <table> has more than 32000 rows; the HTML engine cannot paginate it correctly. Split it into several tables or use Pdf::table() (large dataset mode) in /Users/diarsa/codes/natpdf/src/Exceptions/RenderException.php:32"
+    },
+    {
+      "engine": "native-html",
+      "doc": "table_5000",
+      "runs": [
+        {
+          "error": "exit 255: PHP Fatal error:  Uncaught NativePdf\\Exceptions\\LimitExceededException: native-pdf: a single <table> has more than 32000 rows; the HTML engine cannot paginate it correctly. Split it into several tables or use Pdf::table() (large dataset mode) in /Users/diarsa/codes/natpdf/src/Exceptions/RenderException.php:32"
+        }
+      ],
+      "error": "exit 255: PHP Fatal error:  Uncaught NativePdf\\Exceptions\\LimitExceededException: native-pdf: a single <table> has more than 32000 rows; the HTML engine cannot paginate it correctly. Split it into several tables or use Pdf::table() (large dataset mode) in /Users/diarsa/codes/natpdf/src/Exceptions/RenderException.php:32"
+    }
+  ]
+}

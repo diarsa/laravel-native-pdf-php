@@ -1,0 +1,43 @@
+--- a/src/blitz_adapter.rs
++++ b/src/blitz_adapter.rs
+@@ -437,10 +437,39 @@
+             collection,
+             source_cache: parley::fontique::SourceCache::new(Default::default()),
+         };
++        // laravel-native-pdf patch: map every CSS generic family (sans-serif,
++        // serif, monospace, system-ui, ...) to the bundled fonts. Without this,
++        // with system fonts disabled, `font-family: sans-serif` (or no
++        // font-family at all) resolves to nothing and text is not drawn.
++        // Appending keeps any system mapping first when system fonts are on.
++        let mut bundled: Vec<parley::fontique::FamilyId> = Vec::new();
+         for data in font_data {
+             let blob: parley::fontique::Blob<u8> = (**data).clone().into();
+-            ctx.collection.register_fonts(blob, None);
++            for (family, _) in ctx.collection.register_fonts(blob, None) {
++                if !bundled.contains(&family) {
++                    bundled.push(family);
++                }
++            }
+         }
++        if !bundled.is_empty() {
++            for generic in parley::fontique::GenericFamily::all() {
++                ctx.collection
++                    .append_generic_families(*generic, bundled.iter().copied());
++            }
++            // Unknown named families (e.g. `font-family: Arial` with no
++            // generic) fall through to per-script fallbacks: register the
++            // bundled fonts there too. Parley still checks glyph coverage.
++            let scripts = parley::fontique::Script::all_samples()
++                .iter()
++                .map(|(script, _)| *script)
++                .chain([*b"Zyyy", *b"Zinh", *b"Zzzz"].map(parley::fontique::Script));
++            for script in scripts {
++                ctx.collection.append_fallbacks(
++                    parley::fontique::FallbackKey::new(script, None),
++                    bundled.iter().copied(),
++                );
++            }
++        }
+         Some(ctx)
+     };
+ 

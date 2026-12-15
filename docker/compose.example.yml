@@ -1,0 +1,15 @@
+# Resource limits are enforced by the container, which covers the native
+# renderer too. PHP's memory_limit does not apply to child processes.
+services:
+  worker:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.example
+    environment:
+      QUEUE_CONNECTION: redis
+      NATIVE_PDF_MAX_PROCESSES: 2
+    deploy:
+      resources:
+        limits:
+          memory: 1g
+          cpus: "2"

@@ -1,0 +1,135 @@
+{
+  "meta": {
+    "date": "2026-12-14T10:45:50",
+    "label": "concurrency",
+    "machine": "arm64",
+    "system": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "cpus": 8,
+    "php": "8.5.12",
+    "native_pdf": "{\"arch\":\"aarch64\",\"html_engine\":\"fulgur 0.41.0\",\"name\":\"native-pdf\",\"os\":\"macos\",\"rlimit_as_enforced\":false,\"table_engine\":\"krilla 0.7\",\"version\":\"0.1.0\"}",
+    "wkhtmltopdf": "wkhtmltopdf 0.12.6 (with patched qt)",
+    "threads": "2"
+  },
+  "results": [
+    {
+      "engine": "native-html",
+      "doc": "invoice",
+      "parallel": 1,
+      "renders": 8,
+      "wall_s": 1.05,
+      "docs_per_s": 7.62,
+      "errors": [],
+      "max_total_rss_mb": 58.9
+    },
+    {
+      "engine": "native-html",
+      "doc": "invoice",
+      "parallel": 2,
+      "renders": 8,
+      "wall_s": 0.53,
+      "docs_per_s": 15.01,
+      "errors": [],
+      "max_total_rss_mb": 59.0
+    },
+    {
+      "engine": "native-html",
+      "doc": "invoice",
+      "parallel": 4,
+      "renders": 16,
+      "wall_s": 0.54,
+      "docs_per_s": 29.74,
+      "errors": [],
+      "max_total_rss_mb": 59.0
+    },
+    {
+      "engine": "native-html",
+      "doc": "invoice",
+      "parallel": 8,
+      "renders": 32,
+      "wall_s": 0.83,
+      "docs_per_s": 38.76,
+      "errors": [],
+      "max_total_rss_mb": 59.4
+    },
+    {
+      "engine": "dompdf",
+      "doc": "invoice",
+      "parallel": 1,
+      "renders": 8,
+      "wall_s": 1.05,
+      "docs_per_s": 7.58,
+      "errors": [],
+      "max_total_rss_mb": 39.6
+    },
+    {
+      "engine": "dompdf",
+      "doc": "invoice",
+      "parallel": 2,
+      "renders": 8,
+      "wall_s": 0.58,
+      "docs_per_s": 13.78,
+      "errors": [],
+      "max_total_rss_mb": 39.6
+    },
+    {
+      "engine": "dompdf",
+      "doc": "invoice",
+      "parallel": 4,
+      "renders": 16,
+      "wall_s": 0.61,
+      "docs_per_s": 26.28,
+      "errors": [],
+      "max_total_rss_mb": 39.6
+    },
+    {
+      "engine": "dompdf",
+      "doc": "invoice",
+      "parallel": 8,
+      "renders": 32,
+      "wall_s": 0.83,
+      "docs_per_s": 38.53,
+      "errors": [],
+      "max_total_rss_mb": 39.7
+    },
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "invoice",
+      "parallel": 1,
+      "renders": 8,
+      "wall_s": 5.51,
+      "docs_per_s": 1.45,
+      "errors": [],
+      "max_total_rss_mb": 42.2
+    },
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "invoice",
+      "parallel": 2,
+      "renders": 8,
+      "wall_s": 2.4,
+      "docs_per_s": 3.33,
+      "errors": [],
+      "max_total_rss_mb": 42.2
+    },
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "invoice",
+      "parallel": 4,
+      "renders": 16,
+      "wall_s": 2.82,
+      "docs_per_s": 5.67,
+      "errors": [],
+      "max_total_rss_mb": 42.4
+    },
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "invoice",
+      "parallel": 8,
+      "renders": 32,
+      "wall_s": 3.34,
+      "docs_per_s": 9.57,
+      "errors": [],
+      "max_total_rss_mb": 43.0
+    }
+  ]
+}

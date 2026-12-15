@@ -1,0 +1,7 @@
+vendor
+native/target
+research
+benchmarks/engines/vendor
+benchmarks/fixtures/out
+benchmarks/results
+.git

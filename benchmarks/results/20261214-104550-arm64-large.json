@@ -1,0 +1,470 @@
+{
+  "meta": {
+    "date": "2026-12-14T10:31:51",
+    "label": "large",
+    "machine": "arm64",
+    "system": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "cpus": 8,
+    "php": "8.5.12",
+    "native_pdf": "{\"arch\":\"aarch64\",\"html_engine\":\"fulgur 0.41.0\",\"name\":\"native-pdf\",\"os\":\"macos\",\"rlimit_as_enforced\":false,\"table_engine\":\"krilla 0.7\",\"version\":\"0.1.0\"}",
+    "wkhtmltopdf": "wkhtmltopdf 0.12.6 (with patched qt)",
+    "threads": "2",
+    "note": "native-* total_rss_mb/php_rss_mb in this file double-count the renderer (macOS wait4 ru_maxrss includes reaped children); superseded by *-native.json, which measures PHP RUSAGE_SELF."
+  },
+  "results": [
+    {
+      "engine": "native-html",
+      "doc": "table_500",
+      "runs": [
+        {
+          "wall_s": 3.937,
+          "cpu_s": 3.65,
+          "bytes": 1809127,
+          "php_rss_mb": 698.4,
+          "php_peak_mb": 6.1,
+          "native_rss_mb": 698.4,
+          "total_rss_mb": 1396.8,
+          "pages": 477,
+          "rows_expected": 20000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 477
+        }
+      ],
+      "cold_wall_s": 3.937,
+      "warm_wall_s": 3.937,
+      "cpu_s": 3.65,
+      "php_peak_mb": 6.1,
+      "php_rss_mb": 698.4,
+      "native_rss_mb": 698.4,
+      "total_rss_mb": 1396.8,
+      "bytes": 1809127,
+      "pages": 477,
+      "rows_expected": 20000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 477
+    },
+    {
+      "engine": "native-table",
+      "doc": "table_500",
+      "runs": [
+        {
+          "wall_s": 0.818,
+          "cpu_s": 0.672,
+          "bytes": 1320944,
+          "php_rss_mb": 32.9,
+          "php_peak_mb": 4.0,
+          "native_rss_mb": 23.7,
+          "total_rss_mb": 56.6,
+          "pages": 477,
+          "rows_expected": 20000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 477
+        }
+      ],
+      "cold_wall_s": 0.818,
+      "warm_wall_s": 0.818,
+      "cpu_s": 0.672,
+      "php_peak_mb": 4.0,
+      "php_rss_mb": 32.9,
+      "native_rss_mb": 23.7,
+      "total_rss_mb": 56.6,
+      "bytes": 1320944,
+      "pages": 477,
+      "rows_expected": 20000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 477
+    },
+    {
+      "engine": "dompdf",
+      "doc": "table_500",
+      "runs": [
+        {
+          "error": "timeout after 300s"
+        }
+      ],
+      "error": "timeout after 300s"
+    },
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "table_500",
+      "runs": [
+        {
+          "wall_s": 12.782,
+          "cpu_s": 11.039,
+          "bytes": 1873257,
+          "native_rss_mb": 171.4,
+          "total_rss_mb": 171.4,
+          "pages": 317,
+          "rows_expected": 20000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 317
+        }
+      ],
+      "cold_wall_s": 12.782,
+      "warm_wall_s": 12.782,
+      "cpu_s": 11.039,
+      "native_rss_mb": 171.4,
+      "total_rss_mb": 171.4,
+      "bytes": 1873257,
+      "pages": 317,
+      "rows_expected": 20000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 317
+    },
+    {
+      "engine": "chromium",
+      "doc": "table_500",
+      "runs": [
+        {
+          "wall_s": 12.911,
+          "cpu_s": 15.188,
+          "bytes": 29432119,
+          "native_rss_mb": 1074.3,
+          "total_rss_mb": 1074.3,
+          "note": "RSS of the browser main process only (child processes not included)",
+          "pages": 455,
+          "rows_expected": 20000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 455
+        }
+      ],
+      "cold_wall_s": 12.911,
+      "warm_wall_s": 12.911,
+      "cpu_s": 15.188,
+      "native_rss_mb": 1074.3,
+      "total_rss_mb": 1074.3,
+      "bytes": 29432119,
+      "pages": 455,
+      "rows_expected": 20000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 455,
+      "note": "RSS of the browser main process only (child processes not included)"
+    },
+    {
+      "engine": "native-html",
+      "doc": "table_1000",
+      "runs": [
+        {
+          "error": "exit 255: ator), '/var/folders/t2...', NULL)\n#3 /Users/diarsa/codes/natpdf/benchmarks/engines/native.php(50): NativePdf\\Engine\\NativeBinaryRenderer->renderHtml(Object(NativePdf\\Engine\\HtmlJob), '/var/folders/t2...')\n#4 {main}\n  thrown in /Users/diarsa/codes/natpdf/src/Exceptions/RenderException.php on line 32"
+        }
+      ],
+      "error": "exit 255: ator), '/var/folders/t2...', NULL)\n#3 /Users/diarsa/codes/natpdf/benchmarks/engines/native.php(50): NativePdf\\Engine\\NativeBinaryRenderer->renderHtml(Object(NativePdf\\Engine\\HtmlJob), '/var/folders/t2...')\n#4 {main}\n  thrown in /Users/diarsa/codes/natpdf/src/Exceptions/RenderException.php on line 32"
+    },
+    {
+      "engine": "native-table",
+      "doc": "table_1000",
+      "runs": [
+        {
+          "wall_s": 1.254,
+          "cpu_s": 1.21,
+          "bytes": 2624468,
+          "php_rss_mb": 32.9,
+          "php_peak_mb": 4.0,
+          "native_rss_mb": 29.6,
+          "total_rss_mb": 62.5,
+          "pages": 953,
+          "rows_expected": 40000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 953
+        }
+      ],
+      "cold_wall_s": 1.254,
+      "warm_wall_s": 1.254,
+      "cpu_s": 1.21,
+      "php_peak_mb": 4.0,
+      "php_rss_mb": 32.9,
+      "native_rss_mb": 29.6,
+      "total_rss_mb": 62.5,
+      "bytes": 2624468,
+      "pages": 953,
+      "rows_expected": 40000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 953
+    },
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "table_1000",
+      "runs": [
+        {
+          "wall_s": 42.65,
+          "cpu_s": 41.175,
+          "bytes": 3737247,
+          "native_rss_mb": 288.2,
+          "total_rss_mb": 288.2,
+          "pages": 634,
+          "rows_expected": 40000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 634
+        }
+      ],
+      "cold_wall_s": 42.65,
+      "warm_wall_s": 42.65,
+      "cpu_s": 41.175,
+      "native_rss_mb": 288.2,
+      "total_rss_mb": 288.2,
+      "bytes": 3737247,
+      "pages": 634,
+      "rows_expected": 40000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 634
+    },
+    {
+      "engine": "chromium",
+      "doc": "table_1000",
+      "runs": [
+        {
+          "wall_s": 37.783,
+          "cpu_s": 50.188,
+          "bytes": 59344013,
+          "native_rss_mb": 1190.9,
+          "total_rss_mb": 1190.9,
+          "note": "RSS of the browser main process only (child processes not included)",
+          "pages": 910,
+          "rows_expected": 40000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 910
+        }
+      ],
+      "cold_wall_s": 37.783,
+      "warm_wall_s": 37.783,
+      "cpu_s": 50.188,
+      "native_rss_mb": 1190.9,
+      "total_rss_mb": 1190.9,
+      "bytes": 59344013,
+      "pages": 910,
+      "rows_expected": 40000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 910,
+      "note": "RSS of the browser main process only (child processes not included)"
+    },
+    {
+      "engine": "native-html",
+      "doc": "table_5000",
+      "runs": [
+        {
+          "error": "exit 255: ator), '/var/folders/t2...', NULL)\n#3 /Users/diarsa/codes/natpdf/benchmarks/engines/native.php(50): NativePdf\\Engine\\NativeBinaryRenderer->renderHtml(Object(NativePdf\\Engine\\HtmlJob), '/var/folders/t2...')\n#4 {main}\n  thrown in /Users/diarsa/codes/natpdf/src/Exceptions/RenderException.php on line 32"
+        }
+      ],
+      "error": "exit 255: ator), '/var/folders/t2...', NULL)\n#3 /Users/diarsa/codes/natpdf/benchmarks/engines/native.php(50): NativePdf\\Engine\\NativeBinaryRenderer->renderHtml(Object(NativePdf\\Engine\\HtmlJob), '/var/folders/t2...')\n#4 {main}\n  thrown in /Users/diarsa/codes/natpdf/src/Exceptions/RenderException.php on line 32"
+    },
+    {
+      "engine": "native-table",
+      "doc": "table_5000",
+      "runs": [
+        {
+          "wall_s": 5.734,
+          "cpu_s": 5.719,
+          "bytes": 13061341,
+          "php_rss_mb": 74.5,
+          "php_peak_mb": 4.0,
+          "native_rss_mb": 74.5,
+          "total_rss_mb": 149.0,
+          "pages": 4762,
+          "rows_expected": 200000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 4762
+        }
+      ],
+      "cold_wall_s": 5.734,
+      "warm_wall_s": 5.734,
+      "cpu_s": 5.719,
+      "php_peak_mb": 4.0,
+      "php_rss_mb": 74.5,
+      "native_rss_mb": 74.5,
+      "total_rss_mb": 149.0,
+      "bytes": 13061341,
+      "pages": 4762,
+      "rows_expected": 200000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 4762
+    },
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "table_5000",
+      "runs": [
+        {
+          "error": "timeout after 300s"
+        }
+      ],
+      "error": "timeout after 300s"
+    },
+    {
+      "engine": "chromium",
+      "doc": "table_5000",
+      "runs": [
+        {
+          "error": "exit 0: r.cc:425] UpdaterMain (--crash-handler) returned 0.\n[5420:4019399:1214/104517.216681:VERBOSE2:chrome/updater/event_history.cc:266] Emitted a UPDATER_PROCESS END event to the history log\n[5420:4019399:1214/104517.216711:VERBOSE1:chrome/updater/updater.cc:425] UpdaterMain (--crash-handler) returned 0."
+        }
+      ],
+      "error": "exit 0: r.cc:425] UpdaterMain (--crash-handler) returned 0.\n[5420:4019399:1214/104517.216681:VERBOSE2:chrome/updater/event_history.cc:266] Emitted a UPDATER_PROCESS END event to the history log\n[5420:4019399:1214/104517.216711:VERBOSE1:chrome/updater/updater.cc:425] UpdaterMain (--crash-handler) returned 0."
+    },
+    {
+      "engine": "native-html",
+      "doc": "report_500",
+      "runs": [
+        {
+          "wall_s": 5.508,
+          "cpu_s": 1.169,
+          "bytes": 1797022,
+          "php_rss_mb": 459.4,
+          "php_peak_mb": 6.0,
+          "native_rss_mb": 459.4,
+          "total_rss_mb": 918.8,
+          "pages": 500,
+          "rows_expected": 12500,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 500
+        }
+      ],
+      "cold_wall_s": 5.508,
+      "warm_wall_s": 5.508,
+      "cpu_s": 1.169,
+      "php_peak_mb": 6.0,
+      "php_rss_mb": 459.4,
+      "native_rss_mb": 459.4,
+      "total_rss_mb": 918.8,
+      "bytes": 1797022,
+      "pages": 500,
+      "rows_expected": 12500,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 500
+    },
+    {
+      "engine": "chromium",
+      "doc": "report_500",
+      "runs": [
+        {
+          "wall_s": 6.975,
+          "cpu_s": 7.291,
+          "bytes": 17489362,
+          "native_rss_mb": 1164.6,
+          "total_rss_mb": 1164.6,
+          "note": "RSS of the browser main process only (child processes not included)",
+          "pages": 500,
+          "rows_expected": 12500,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 500
+        }
+      ],
+      "cold_wall_s": 6.975,
+      "warm_wall_s": 6.975,
+      "cpu_s": 7.291,
+      "native_rss_mb": 1164.6,
+      "total_rss_mb": 1164.6,
+      "bytes": 17489362,
+      "pages": 500,
+      "rows_expected": 12500,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 500,
+      "note": "RSS of the browser main process only (child processes not included)"
+    },
+    {
+      "engine": "native-html",
+      "doc": "report_1000",
+      "runs": [
+        {
+          "wall_s": 3.307,
+          "cpu_s": 2.42,
+          "bytes": 3552717,
+          "php_rss_mb": 797.6,
+          "php_peak_mb": 7.1,
+          "native_rss_mb": 797.6,
+          "total_rss_mb": 1595.2,
+          "pages": 1000,
+          "rows_expected": 25000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 1000
+        }
+      ],
+      "cold_wall_s": 3.307,
+      "warm_wall_s": 3.307,
+      "cpu_s": 2.42,
+      "php_peak_mb": 7.1,
+      "php_rss_mb": 797.6,
+      "native_rss_mb": 797.6,
+      "total_rss_mb": 1595.2,
+      "bytes": 3552717,
+      "pages": 1000,
+      "rows_expected": 25000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 1000
+    },
+    {
+      "engine": "chromium",
+      "doc": "report_1000",
+      "runs": [
+        {
+          "wall_s": 12.573,
+          "cpu_s": 15.423,
+          "bytes": 35317321,
+          "native_rss_mb": 1024.1,
+          "total_rss_mb": 1024.1,
+          "note": "RSS of the browser main process only (child processes not included)",
+          "pages": 1000,
+          "rows_expected": 25000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 1000
+        }
+      ],
+      "cold_wall_s": 12.573,
+      "warm_wall_s": 12.573,
+      "cpu_s": 15.423,
+      "native_rss_mb": 1024.1,
+      "total_rss_mb": 1024.1,
+      "bytes": 35317321,
+      "pages": 1000,
+      "rows_expected": 25000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 1000,
+      "note": "RSS of the browser main process only (child processes not included)"
+    }
+  ]
+}

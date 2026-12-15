@@ -1,0 +1,68 @@
+{
+    "name": "diarsa/laravel-native-pdf",
+    "description": "Fast, memory-efficient PDF generation for Laravel with a native Rust renderer (HTML/Blade and large streamed tables). No Chromium, Node.js or wkhtmltopdf.",
+    "keywords": ["laravel", "pdf", "html-to-pdf", "blade", "invoice", "report", "rust", "dompdf-alternative"],
+    "license": "MIT",
+    "homepage": "https://github.com/diarsa/laravel-native-pdf",
+    "support": {
+        "issues": "https://github.com/diarsa/laravel-native-pdf-php/issues",
+        "source": "https://github.com/diarsa/laravel-native-pdf"
+    },
+    "authors": [
+        {
+            "name": "Bayu Diarsa"
+        }
+    ],
+    "type": "library",
+    "require": {
+        "php": "^8.2",
+        "ext-json": "*",
+        "illuminate/contracts": "^11.0|^12.0|^13.0",
+        "illuminate/filesystem": "^11.0|^12.0|^13.0",
+        "illuminate/http": "^11.0|^12.0|^13.0",
+        "illuminate/support": "^11.0|^12.0|^13.0",
+        "illuminate/view": "^11.0|^12.0|^13.0",
+        "illuminate/console": "^11.0|^12.0|^13.0"
+    },
+    "require-dev": {
+        "larastan/larastan": "^3.0",
+        "laravel/pint": "^1.18",
+        "orchestra/testbench": "^9.0|^10.0|^11.0",
+        "phpunit/phpunit": "^11.5|^12.0|^13.0",
+        "smalot/pdfparser": "^2.11"
+    },
+    "suggest": {
+        "ext-sodium": "Verifies signed binary manifests (planned)",
+        "dompdf/dompdf": "Only needed to compare against DomPDF in native-pdf:benchmark"
+    },
+    "autoload": {
+        "psr-4": {
+            "NativePdf\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "NativePdf\\Tests\\": "tests/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "NativePdf\\NativePdfServiceProvider"
+            ],
+            "aliases": {
+                "Pdf": "NativePdf\\Facades\\Pdf"
+            }
+        }
+    },
+    "scripts": {
+        "test": "phpunit",
+        "analyse": "phpstan analyse --memory-limit=1G",
+        "format": "pint"
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "minimum-stability": "stable",
+    "prefer-stable": true
+}

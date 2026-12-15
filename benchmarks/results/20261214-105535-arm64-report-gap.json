@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "date": "2026-12-14T10:48:42",
+    "label": "report-gap",
+    "machine": "arm64",
+    "system": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+    "cpus": 8,
+    "php": "8.5.12",
+    "native_pdf": "{\"arch\":\"aarch64\",\"html_engine\":\"fulgur 0.41.0\",\"name\":\"native-pdf\",\"os\":\"macos\",\"rlimit_as_enforced\":false,\"table_engine\":\"krilla 0.7\",\"version\":\"0.1.0\"}",
+    "wkhtmltopdf": "wkhtmltopdf 0.12.6 (with patched qt)",
+    "threads": "2"
+  },
+  "results": [
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "report_500",
+      "runs": [
+        {
+          "wall_s": 14.47,
+          "cpu_s": 13.246,
+          "bytes": 4151990,
+          "native_rss_mb": 130.6,
+          "total_rss_mb": 130.6,
+          "pages": 400,
+          "rows_expected": 12500,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 400
+        }
+      ],
+      "cold_wall_s": 14.47,
+      "warm_wall_s": 14.47,
+      "cpu_s": 13.246,
+      "native_rss_mb": 130.6,
+      "total_rss_mb": 130.6,
+      "bytes": 4151990,
+      "pages": 400,
+      "rows_expected": 12500,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 400
+    },
+    {
+      "engine": "dompdf",
+      "doc": "report_500",
+      "runs": [
+        {
+          "wall_s": 83.454,
+          "cpu_s": 82.324,
+          "bytes": 4204061,
+          "php_rss_mb": 757.0,
+          "php_peak_mb": 788.5,
+          "total_rss_mb": 757.0,
+          "pages": 500,
+          "rows_expected": 12500,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 500
+        }
+      ],
+      "cold_wall_s": 83.454,
+      "warm_wall_s": 83.454,
+      "cpu_s": 82.324,
+      "php_peak_mb": 788.5,
+      "php_rss_mb": 757.0,
+      "total_rss_mb": 757.0,
+      "bytes": 4204061,
+      "pages": 500,
+      "rows_expected": 12500,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 500
+    },
+    {
+      "engine": "wkhtmltopdf",
+      "doc": "report_1000",
+      "runs": [
+        {
+          "wall_s": 10.607,
+          "cpu_s": 8.902,
+          "bytes": 8420198,
+          "native_rss_mb": 217.0,
+          "total_rss_mb": 217.0,
+          "pages": 800,
+          "rows_expected": 25000,
+          "rows_missing": 0,
+          "rows_duplicated": 0,
+          "rows_in_order": true,
+          "header_pages": 800
+        }
+      ],
+      "cold_wall_s": 10.607,
+      "warm_wall_s": 10.607,
+      "cpu_s": 8.902,
+      "native_rss_mb": 217.0,
+      "total_rss_mb": 217.0,
+      "bytes": 8420198,
+      "pages": 800,
+      "rows_expected": 25000,
+      "rows_missing": 0,
+      "rows_duplicated": 0,
+      "rows_in_order": true,
+      "header_pages": 800
+    },
+    {
+      "engine": "dompdf",
+      "doc": "report_1000",
+      "runs": [
+        {
+          "error": "timeout after 300s"
+        }
+      ],
+      "error": "timeout after 300s"
+    }
+  ]
+}
