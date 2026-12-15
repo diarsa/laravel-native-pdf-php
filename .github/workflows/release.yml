@@ -79,7 +79,7 @@ jobs:
         run: |
           bin=../dist/${{ matrix.asset }}
           $bin version
-          printf '{"columns":["a","b"]}\n["1","2"]\n' | $bin table -o /tmp/t.pdf
+          printf '{"columns":[{"label":"a"},{"label":"b"}]}\n["1","2"]\n' | $bin table -o /tmp/t.pdf
           echo '<p style="font-family:Arial">hello</p>' | $bin html -o /tmp/h.pdf --base-dir /tmp
       - name: Smoke test in a bare container (no fontconfig, no fonts)
         if: matrix.zig
@@ -87,7 +87,7 @@ jobs:
           docker run --rm -v "$PWD/../dist:/d:ro" debian:bookworm-slim sh -ec '
             /d/${{ matrix.asset }} version
             echo "<h1>Hello Ünïcødé</h1>" | /d/${{ matrix.asset }} html -o /tmp/h.pdf --base-dir /tmp
-            printf "{\"columns\":[\"a\"]}\n[\"x\"]\n" | /d/${{ matrix.asset }} table -o /tmp/t.pdf'
+            printf "{\"columns\":[{\"label\":\"a\"}]}\n[\"x\"]\n" | /d/${{ matrix.asset }} table -o /tmp/t.pdf'
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ matrix.asset }}
