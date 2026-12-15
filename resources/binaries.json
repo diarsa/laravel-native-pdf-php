@@ -1,9 +1,21 @@
 {
     "version": "0.1.1",
     "binaries": {
-        "linux-x86_64": { "sha256": "" },
-        "linux-aarch64": { "sha256": "" },
-        "darwin-x86_64": { "sha256": "" },
-        "darwin-aarch64": { "sha256": "" }
+        "darwin-aarch64": {
+            "asset": "native-pdf-darwin-aarch64",
+            "sha256": "2c2e2554557d4580c0e5f68a9d35d5716d6b6f797e94f99b1144d9b51bb18a40"
+        },
+        "darwin-x86_64": {
+            "asset": "native-pdf-darwin-x86_64",
+            "sha256": "5d68cc3810fe59ddba43c4d1cd9d61cd3d7ae30d31742659aeda6d3a4648d2ca"
+        },
+        "linux-aarch64": {
+            "asset": "native-pdf-linux-aarch64",
+            "sha256": "dd9e30e96237d1b684bfd2f50806c464997d3535fde35719fba15c91dfcbbb55"
+        },
+        "linux-x86_64": {
+            "asset": "native-pdf-linux-x86_64",
+            "sha256": "ef6770edbfeedacc14d20cf3e21b7b398c451692b9bfcd4b88f51eee4c6c7aff"
+        }
     }
 }
