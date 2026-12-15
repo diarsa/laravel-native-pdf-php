@@ -1,16 +1,18 @@
 {
-    "name": "diarsa/laravel-native-pdf",
+    "name": "diarsa/laravel-native-pdf-php",
     "description": "Fast, memory-efficient PDF generation for Laravel with a native Rust renderer (HTML/Blade and large streamed tables). No Chromium, Node.js or wkhtmltopdf.",
     "keywords": ["laravel", "pdf", "html-to-pdf", "blade", "invoice", "report", "rust", "dompdf-alternative"],
     "license": "MIT",
-    "homepage": "https://github.com/diarsa/laravel-native-pdf",
+    "homepage": "https://github.com/diarsa/laravel-native-pdf-php",
     "support": {
         "issues": "https://github.com/diarsa/laravel-native-pdf-php/issues",
-        "source": "https://github.com/diarsa/laravel-native-pdf"
+        "source": "https://github.com/diarsa/laravel-native-pdf-php"
     },
     "authors": [
         {
-            "name": "Bayu Diarsa"
+            "name": "Bayu Diarsa",
+            "email": "diarsadev@gmail.com",
+            "role": "Developer"
         }
     ],
     "type": "library",
