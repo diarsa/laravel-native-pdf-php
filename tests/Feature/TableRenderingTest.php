@@ -4,6 +4,7 @@ namespace NativePdf\Tests\Feature;
 
 use Generator;
 use Illuminate\Support\LazyCollection;
+use NativePdf\Exceptions\AssetDeniedException;
 use NativePdf\Exceptions\InvalidInputException;
 use NativePdf\Exceptions\LimitExceededException;
 use NativePdf\Exceptions\RenderCancelledException;
@@ -259,7 +260,7 @@ class TableRenderingTest extends TestCase
 
     public function test_block_outside_allowed_paths_is_refused(): void
     {
-        $this->expectException(\NativePdf\Exceptions\AssetDeniedException::class);
+        $this->expectException(AssetDeniedException::class);
         $this->table()->before(__FILE__);
     }
 }
