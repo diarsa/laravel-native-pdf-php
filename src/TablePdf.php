@@ -266,7 +266,7 @@ class TablePdf extends PdfBuilder
     }
 
     /**
-     * @param  array<string, list<string>>  $paths  rendered block files by position (renderTo)
+     * @param  array<string, array<int, string>>  $paths  rendered block files by position and block index (renderTo)
      * @return array<string, mixed> the spec line sent to the renderer
      */
     public function spec(array $paths = []): array
