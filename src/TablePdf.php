@@ -47,6 +47,9 @@ class TablePdf extends PdfBuilder
 
     private ?string $boldFont = null;
 
+    /** @var array{before: list<array{source: string|HtmlPdf, width_mm: ?float, align: string}>, after: list<array{source: string|HtmlPdf, width_mm: ?float, align: string}>} */
+    private array $blocks = ['before' => [], 'after' => []];
+
     /**
      * Columns as labels, or arrays with label/width/align/key:
      *
@@ -215,8 +218,58 @@ class TablePdf extends PdfBuilder
         return $this;
     }
 
-    /** @return array<string, mixed> the spec line sent to the renderer */
-    public function spec(): array
+    /**
+     * A block on page 1 above the title, e.g. a letterhead (kop surat):
+     *
+     *     ->before(Pdf::loadView('pdf.letterhead')->setPaper([277, 40])->margins(0))
+     *     ->before(public_path('img/banner.png'), widthMm: 120)
+     *
+     * $source is an HtmlPdf (rendered first; its first page is embedded as
+     * vectors, so make the page as tall as the content) or a PDF/PNG/JPEG
+     * file inside assets.allowed_paths. Natural size (PDF page size, images
+     * at 96 dpi), scaled down to the content width; $widthMm sets the width.
+     * Call more than once to stack blocks.
+     */
+    public function before(string|HtmlPdf $source, ?float $widthMm = null, string $align = 'center'): static
+    {
+        $this->blocks['before'][] = $this->block($source, $widthMm, $align);
+
+        return $this;
+    }
+
+    /**
+     * A block below the last row, e.g. totals or signatures. It moves to a
+     * new page when it does not fit. Same arguments as before().
+     */
+    public function after(string|HtmlPdf $source, ?float $widthMm = null, string $align = 'center'): static
+    {
+        $this->blocks['after'][] = $this->block($source, $widthMm, $align);
+
+        return $this;
+    }
+
+    /** @return array{source: string|HtmlPdf, width_mm: ?float, align: string} */
+    private function block(string|HtmlPdf $source, ?float $widthMm, string $align): array
+    {
+        $align = strtolower($align);
+        if (! in_array($align, ['left', 'center', 'right'], true)) {
+            throw new InvalidInputException("Block alignment must be left, center or right, got '{$align}'.", 'invalid_input');
+        }
+        if ($widthMm !== null && (! is_finite($widthMm) || $widthMm <= 0)) {
+            throw new InvalidInputException('Block width must be a positive number of millimetres.', 'invalid_input');
+        }
+        if (is_string($source)) {
+            $source = $this->manager->assets()->file($source, 'table block');
+        }
+
+        return ['source' => $source, 'width_mm' => $widthMm, 'align' => $align];
+    }
+
+    /**
+     * @param  array<string, list<string>>  $paths  rendered block files by position (renderTo)
+     * @return array<string, mixed> the spec line sent to the renderer
+     */
+    public function spec(array $paths = []): array
     {
         if ($this->columns === []) {
             throw new InvalidInputException('Pdf::table() needs columns(): call ->columns([...]) before rendering.', 'invalid_input');
@@ -224,6 +277,15 @@ class TablePdf extends PdfBuilder
         $spec = ['columns' => $this->columns] + $this->style;
         if ($this->subtitle !== null) {
             $spec['subtitle'] = $this->subtitle;
+        }
+        foreach ($this->blocks as $position => $blocks) {
+            foreach ($blocks as $i => $block) {
+                $path = $paths[$position][$i] ?? (is_string($block['source']) ? $block['source'] : '(HtmlPdf, rendered at render time)');
+                $spec[$position][] = array_filter(
+                    ['path' => $path, 'width_mm' => $block['width_mm'], 'align' => $block['align']],
+                    fn ($v) => $v !== null,
+                );
+            }
         }
 
         return $spec;
@@ -235,15 +297,44 @@ class TablePdf extends PdfBuilder
         $fontManager = $this->manager->fonts();
         $fonts = $fontManager->resolve($this->fonts ?? $config->list('fonts.table_fonts'));
         $bold = $this->boldFont ?? ($this->fonts === null ? $config->nullableString('fonts.table_bold_font') : null);
-        $job = new TableJob(
-            spec: $this->spec(),
-            lines: $this->encodedRows(),
-            page: $this->pageOptions(),
-            fonts: $fonts,
-            boldFont: $bold !== null ? $fontManager->resolve([$bold])[0] : null,
-        );
 
-        return $this->manager->renderer()->renderTable($job, $path, $this->cancelled);
+        // HtmlPdf blocks are rendered to temporary PDFs first and removed afterwards.
+        $paths = [];
+        $rendered = [];
+        $warnings = [];
+        try {
+            foreach ($this->blocks as $position => $blocks) {
+                foreach ($blocks as $i => $block) {
+                    if ($block['source'] instanceof HtmlPdf) {
+                        $result = $block['source']->render();
+                        $rendered[] = $result->path;
+                        $paths[$position][$i] = $result->path;
+                        // e.g. an image the letterhead could not load
+                        foreach ($result->warnings as $warning) {
+                            $warnings[] = "{$position} block ".($i + 1).": {$warning}";
+                        }
+                    }
+                }
+            }
+            $job = new TableJob(
+                spec: $this->spec($paths),
+                lines: $this->encodedRows(),
+                page: $this->pageOptions(),
+                fonts: $fonts,
+                boldFont: $bold !== null ? $fontManager->resolve([$bold])[0] : null,
+            );
+
+            $result = $this->manager->renderer()->renderTable($job, $path, $this->cancelled);
+
+            return $warnings === [] ? $result : new RenderResult(
+                $result->path, $result->pages, $result->bytes, $result->rows, $result->elapsedMs,
+                $result->nativePeakRssBytes, array_values(array_unique([...$result->warnings, ...$warnings])),
+            );
+        } finally {
+            foreach ($rendered as $file) {
+                $this->manager->temporaryFiles()->delete($file);
+            }
+        }
     }
 
     /** @return Generator<int, string> */

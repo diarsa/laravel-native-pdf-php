@@ -16,11 +16,13 @@
 //! Measured cost is a few KB per page; `--max-pages`/`--max-output-bytes`
 //! bound it.
 
+mod blocks;
 mod text;
 
 use crate::error::{invalid, io, limit, Error, ErrorKind, Result};
 use crate::page::PageGeometry;
 use crate::{fonts, output, CommonArgs, Report};
+use blocks::{Block, BlockSpec};
 use clap::Args;
 use krilla::color::rgb;
 use krilla::geom::{PathBuilder, Point, Rect};
@@ -123,6 +125,14 @@ struct Spec {
     border_color: String,
     #[serde(default = "rows")]
     borders: Borders,
+    /// Blocks (PDF page or image) drawn on page 1 above the title, e.g. a
+    /// letterhead.
+    #[serde(default)]
+    before: Vec<BlockSpec>,
+    /// Blocks drawn below the last row, e.g. totals or signatures. They move
+    /// to a new page when they do not fit.
+    #[serde(default)]
+    after: Vec<BlockSpec>,
 }
 
 fn one() -> f32 {
@@ -197,6 +207,10 @@ struct Renderer {
     cols: Vec<(f32, f32)>,
     cache: LayoutCache,
     header: Option<Laid>,
+    /// y where the table starts on the current page (see draw_top_rule).
+    table_top: f32,
+    before: Vec<Block>,
+    after: Vec<Block>,
 }
 
 pub fn run(args: &TableArgs) -> Result<Report> {
@@ -249,7 +263,24 @@ pub fn run(args: &TableArgs) -> Result<Report> {
         cols,
         cache: LayoutCache::new(args.layout_cache),
         header: None,
+        table_top: 0.0,
+        before: Vec::new(),
+        after: Vec::new(),
     };
+    let load = |specs: &[BlockSpec]| -> Result<Vec<Block>> {
+        specs
+            .iter()
+            .map(|b| Block::load(b, geo.content_width()))
+            .collect()
+    };
+    r.before = load(&r.spec.before)?;
+    r.after = load(&r.spec.after)?;
+    let before_height: f32 = r.before.iter().map(|b| b.height + r.block_gap()).sum();
+    if before_height > geo.height - geo.margin[0] - geo.margin[2] - r.min_row_height() * 2.0 {
+        return Err(limit(format!(
+            "the blocks before the table are {before_height:.0}pt tall and leave no room for the table on page 1"
+        )));
+    }
     let labels: Vec<String> = r.spec.columns.iter().map(|c| c.label.clone()).collect();
     let header = r.lay_out(
         Item::Row {
@@ -280,6 +311,7 @@ pub fn run(args: &TableArgs) -> Result<Report> {
     let mut pages = 0usize;
     let mut rows = 0u64;
     let mut finished = false;
+    let mut next_after = 0usize;
     while !finished {
         pages += 1;
         if let Some(max) = common.max_pages {
@@ -341,6 +373,40 @@ pub fn run(args: &TableArgs) -> Result<Report> {
             y += laid.height;
             drawn_on_page += 1;
         }
+        r.draw_top_rule(&mut s, y);
+        if finished {
+            next_after = r.draw_after(&mut s, next_after, y + r.block_gap(), bottom);
+        }
+        s.finish();
+        page.finish();
+    }
+
+    // Blocks after the table that did not fit below the last row.
+    while next_after < r.after.len() {
+        pages += 1;
+        if let Some(max) = common.max_pages {
+            if pages > max {
+                return Err(limit(format!(
+                    "report exceeds --max-pages={max} (stopped at the blocks after the table)"
+                )));
+            }
+        }
+        let settings = PageSettings::from_wh(r.geo.width, r.geo.height)
+            .ok_or_else(|| Error::new(ErrorKind::Usage, "invalid page size"))?;
+        let mut page = doc.start_page_with(settings);
+        let mut s = page.surface();
+        r.draw_bands(&mut s, pages);
+        let bottom = r.geo.height - r.geo.margin[2];
+        let drawn = r.draw_after(&mut s, next_after, r.geo.margin[0], bottom);
+        if drawn == next_after {
+            let b = &r.after[next_after];
+            return Err(limit(format!(
+                "block {} after the table is {:.0}pt tall and cannot fit on one page",
+                next_after + 1,
+                b.height
+            )));
+        }
+        next_after = drawn;
         s.finish();
         page.finish();
     }
@@ -362,6 +428,63 @@ pub fn run(args: &TableArgs) -> Result<Report> {
 }
 
 impl Renderer {
+    /// Space between blocks, and between blocks and the table.
+    fn block_gap(&self) -> f32 {
+        self.spec.font_size
+    }
+
+    /// Header and footer bands of a page.
+    fn draw_bands(&self, s: &mut Surface, page_no: usize) {
+        let g = self.geo;
+        let band_size = (self.spec.font_size - 1.0).max(6.0);
+        let page = page_no.to_string();
+        if let Some(h) = &self.spec.header {
+            let baseline = g.margin[0] / 2.0 + band_size / 3.0;
+            self.draw_band(s, h, baseline, band_size, &page);
+        }
+        if let Some(f) = &self.spec.footer {
+            let baseline = g.height - g.margin[2] / 2.0 + band_size / 3.0;
+            self.draw_band(s, f, baseline, band_size, &page);
+        }
+    }
+
+    /// Draw the blocks after the table from index `from`, starting at `y`,
+    /// while they fit above `bottom`. Returns the index of the first block
+    /// not drawn.
+    fn draw_after(&self, s: &mut Surface, from: usize, mut y: f32, bottom: f32) -> usize {
+        let g = self.geo;
+        let mut i = from;
+        while let Some(b) = self.after.get(i) {
+            if y + b.height > bottom {
+                break;
+            }
+            b.draw(s, g.margin[3], g.content_width(), y);
+            y += b.height + self.block_gap();
+            i += 1;
+        }
+        i
+    }
+
+    /// Rows draw only their bottom rule, so close the table at the top of the
+    /// page (above the header, or the first row when the header does not
+    /// repeat); without it a light header background has no top edge. Drawn
+    /// last so the header and row backgrounds do not cover it.
+    fn draw_top_rule(&self, s: &mut Surface, table_bottom: f32) {
+        if self.spec.borders == Borders::None || table_bottom <= self.table_top {
+            return;
+        }
+        let g = self.geo;
+        let y = self.table_top;
+        stroke_line(
+            s,
+            self.style.border,
+            g.margin[3],
+            y,
+            g.margin[3] + g.content_width(),
+            y,
+        );
+    }
+
     fn line_px(&self) -> f32 {
         self.spec.font_size * self.spec.line_height
     }
@@ -419,17 +542,14 @@ impl Renderer {
     /// Returns the y position where rows start.
     fn draw_chrome(&mut self, s: &mut Surface, page_no: usize) -> f32 {
         let g = self.geo;
-        let band_size = (self.spec.font_size - 1.0).max(6.0);
-        let page = page_no.to_string();
-        if let Some(h) = self.spec.header.clone() {
-            let baseline = g.margin[0] / 2.0 + band_size / 3.0;
-            self.draw_band(s, &h, baseline, band_size, &page);
-        }
-        if let Some(f) = self.spec.footer.clone() {
-            let baseline = g.height - g.margin[2] / 2.0 + band_size / 3.0;
-            self.draw_band(s, &f, baseline, band_size, &page);
-        }
+        self.draw_bands(s, page_no);
         let mut y = g.margin[0];
+        if page_no == 1 && !self.before.is_empty() {
+            for b in &self.before {
+                b.draw(s, g.margin[3], g.content_width(), y);
+                y += b.height + self.block_gap();
+            }
+        }
         if page_no == 1 {
             if let Some(t) = self.spec.title.clone() {
                 let size = self.spec.font_size * 1.6;
@@ -442,6 +562,7 @@ impl Renderer {
                 y += self.spec.font_size;
             }
         }
+        self.table_top = y;
         if page_no == 1 || self.spec.repeat_header {
             let header = self
                 .header

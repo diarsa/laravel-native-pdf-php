@@ -8,6 +8,19 @@ checksums of exactly one binary release.
 
 ## [Unreleased]
 
+### Added
+- Table mode: `before()` and `after()` place blocks above the table on page 1
+  (e.g. a letterhead) and below the last row (e.g. totals, signatures). A block
+  is an `HtmlPdf` (embedded as vectors) or a PDF/PNG/JPEG file inside
+  `assets.allowed_paths`. Uses krilla's `pdf` feature (hayro-write).
+
+### Fixed
+- Table mode drew no rule above the table, because rows draw only their
+  bottom rule. With a light `headerStyle()` background, the column header had
+  no top edge on any page. The top edge is now drawn on every page (above the
+  header, or above the first row when the header does not repeat), unless
+  `borders('none')`.
+
 ## [0.1.1] - 2026-12-15
 
 ### Fixed

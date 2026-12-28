@@ -209,4 +209,57 @@ class TableRenderingTest extends TestCase
         // 80x more rows must not need meaningfully more PHP memory.
         $this->assertLessThan($small + 2 * 1024 * 1024, $large, sprintf('small=%d large=%d', $small, $large));
     }
+
+    public function test_html_letterhead_before_and_image_after_the_table(): void
+    {
+        $letterhead = Pdf::loadHtml('<div style="font-size:14pt;text-align:center">KOP SURAT UJI</div>')
+            ->setPaper([277, 20])
+            ->margins(0);
+        $path = $this->work.'/blocks.pdf';
+        $result = $this->table()
+            ->before($letterhead)
+            ->after(realpath(__DIR__.'/../Fixtures/assets/img/logo.png'), widthMm: 40, align: 'right')
+            ->title('Invoice report')
+            ->rows($this->rows(120))
+            ->setPaper('a4', 'landscape')
+            ->save($path);
+
+        $this->assertSame(120, $result->rows);
+        $pdf = PdfInspector::file($path);
+        $pages = $pdf->pageTexts();
+        $this->assertStringContainsString('KOP SURAT UJI', $pages[0], 'the letterhead is on page 1');
+        $this->assertStringContainsString('Invoice report', $pages[0], 'the title follows it');
+        $this->assertSame(1, substr_count($pdf->text(), 'KOP SURAT UJI'), 'only on page 1');
+        preg_match_all('/INV-(\d{7})/', implode("\n", $pages), $m);
+        $this->assertSame(range(1, 120), array_map('intval', $m[1]));
+        $this->assertSame(1, preg_match_all('#/Subtype\s*/Image#', (string) file_get_contents($path)), 'the image after the table');
+        $this->assertSame([], glob($this->work.'/tmp/*') ?: [], 'the rendered letterhead is removed');
+    }
+
+    public function test_warnings_of_an_html_block_are_reported(): void
+    {
+        $result = $this->table()
+            ->before(Pdf::loadHtml('<img src="https://example.com/logo.png">')->setPaper([277, 20])->margins(0))
+            ->rows($this->rows(1))
+            ->render();
+        @unlink($result->path);
+
+        $this->assertNotEmpty(array_filter($result->warnings, fn ($w) => str_starts_with($w, 'before block 1: ') && str_contains($w, 'example.com')));
+    }
+
+    public function test_block_too_tall_for_page_one_is_refused(): void
+    {
+        $this->expectException(LimitExceededException::class);
+        $this->table()
+            ->before(Pdf::loadHtml('<p>x</p>')->setPaper('a4', 'portrait')->margins(0))
+            ->rows($this->rows(1))
+            ->setPaper('a4', 'landscape')
+            ->output();
+    }
+
+    public function test_block_outside_allowed_paths_is_refused(): void
+    {
+        $this->expectException(\NativePdf\Exceptions\AssetDeniedException::class);
+        $this->table()->before(__FILE__);
+    }
 }

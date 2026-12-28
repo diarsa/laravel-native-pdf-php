@@ -132,6 +132,32 @@ of pages, not with the input. This is not true streaming output. A
 200,000-row, 4,762-page table peaked at 70 MB in the renderer, plus about
 35 MB in PHP.
 
+### Letterhead, totals and signatures around the table
+
+`before()` puts a block on page 1 above the title, `after()` puts one below
+the last row (it moves to a new page when it does not fit). The table still
+flows across pages as usual.
+
+```php
+Pdf::table()
+    ->before(Pdf::loadView('pdf.letterhead')->setPaper([277, 40])->margins(0)) // A4 landscape, 10 mm margins
+    ->columns([...])
+    ->rows($rows)
+    ->after(public_path('img/signatures.png'), widthMm: 90, align: 'right')
+    ->setPaper('a4', 'landscape')
+    ->margins(10)
+    ->save('report.pdf');
+```
+
+A block is an `HtmlPdf`, rendered first and embedded as vectors (text stays
+sharp and selectable), or a PDF, PNG or JPEG file inside
+`assets.allowed_paths`. Only the first page of a PDF is used, at its own size,
+so render HTML blocks on a page as wide as the content area and as tall as the
+block. Images are placed at 96 dpi. Either is scaled down to the content width
+when wider; `widthMm` sets the width. Warnings from rendering an `HtmlPdf`
+block (for example an image it could not load) are part of the result's
+`warnings`.
+
 ### HTML or table mode?
 
 | | HTML mode | Table mode |

@@ -15,7 +15,7 @@ path = "src/main.rs"
 # HTML/CSS layout + PDF (Blitz + Taffy + Parley + Krilla). Pinned: 0.x minors are breaking.
 fulgur = "=0.41.0"
 # Same krilla minor that fulgur 0.41 uses, so only one copy is linked.
-krilla = "0.7"
+krilla = { version = "0.7", features = ["pdf"] }
 rustybuzz = "0.20"
 clap = { version = "4", features = ["derive"] }
 serde = { version = "1", features = ["derive"] }
